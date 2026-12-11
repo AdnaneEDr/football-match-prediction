@@ -10,6 +10,12 @@ if str(ROOT) not in sys.path:
 
 from src.preprocessing import load_clean_matches, team_long_format  # noqa: E402
 
+MODEL_LABELS = {
+    "Logistic Regression": "Régression logistique",
+    "Decision Tree": "Arbre de décision",
+    "Random Forest": "Forêt aléatoire",
+    "Gradient Boosting": "Gradient Boosting",
+}
 COLORS = {"V": "#2a9d8f", "N": "#8d99ae", "D": "#e76f51"}
 OUTCOME_LABELS = {"V": "Victoires", "N": "Nuls", "D": "Défaites"}
 TEAM_PALETTE = ["#264653", "#e9c46a", "#e76f51", "#2a9d8f", "#6d597a"]
@@ -19,6 +25,9 @@ CSS = """
 .block-container {padding-top: 2rem; max-width: 1200px;}
 div[data-testid="stMetric"] {background: #f6f8fa; border: 1px solid #e3e7ec; border-radius: 8px; padding: 0.6rem 0.9rem;}
 div[data-testid="stMetricLabel"] p {font-size: 0.85rem; color: #4a5568;}
+@media (max-width: 1000px) {
+  section[data-testid="stSidebar"] {width: 210px !important; min-width: 210px !important;}
+}
 </style>
 """
 
@@ -76,10 +85,17 @@ def period_filters(long, key, default_start=1990):
     return years, tournaments
 
 
-def fmt_float(x, digits=2):
-    return f"{x:.{digits}f}".replace(".", ",")
+def fmt_num(value, digits=0, suffix=""):
+    if value is None or value != value:
+        return "-"
+    text = f"{value:,.{digits}f}".replace(",", "\u202f").replace(".", ",")
+    return text + suffix
 
 
-def fmt_int(n):
-    return f"{n:,}".replace(",", " ")
+def styled(df, digits):
+    return df.style.format({col: (lambda v, d=d: fmt_num(v, d)) for col, d in digits.items()})
 
+
+def show_chart(fig):
+    fig.update_layout(separators=",\u202f")
+    st.plotly_chart(fig, width="stretch")
