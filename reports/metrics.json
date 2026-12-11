@@ -1,0 +1,29 @@
+{
+  "model": "Logistic Regression",
+  "params": {},
+  "seed": 42,
+  "train_period": [
+    "1990-01-12",
+    "2021-12-31"
+  ],
+  "test_period": [
+    "2022-01-01",
+    "2026-11-17"
+  ],
+  "n_train": 27728,
+  "n_test": 5246,
+  "test_metrics": {
+    "accuracy": 0.6062,
+    "precision_macro": 0.5137,
+    "recall_macro": 0.5077,
+    "f1_macro": 0.4597,
+    "log_loss": 0.8675,
+    "f1_H": 0.73,
+    "recall_H": 0.8622,
+    "f1_D": 0.0501,
+    "recall_D": 0.027,
+    "f1_A": 0.5991,
+    "recall_A": 0.634
+  },
+  "history_end": "2026-11-17"
+}
