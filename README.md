@@ -19,6 +19,7 @@ Données : [International football results from 1872 to 2026](https://www.kaggle
 - [Dashboard](#dashboard)
 - [API](#api)
 - [Limites et pistes d'amélioration](#limites-et-pistes-damélioration)
+- [Auteur](#auteur)
 
 ## Structure du projet
 
@@ -217,9 +218,13 @@ Tous les graphiques sont dans `reports/figures/`, les tableaux de métriques dan
 streamlit run app/streamlit_app.py
 ```
 
+- **Accueil** : présentation du projet, accès direct aux trois pages, chiffres clés et source des données.
 - **Équipe** : bilan d'une sélection (matchs, victoires, nuls, défaites, buts), évolution dans le temps, détail par compétition et par terrain, derniers matchs ; filtres par période et par compétition.
 - **Comparaison** : jusqu'à cinq équipes côte à côte, évolution du pourcentage de victoires et confrontations directes.
 - **Prédiction** : deux équipes, la compétition, le terrain et la date, puis les probabilités de victoire, de nul et de défaite. En local le modèle sauvegardé est utilisé directement ; dans Docker, le dashboard interroge l'API.
+
+Sous chaque graphique, un bouton « Télécharger le graphique (PNG) » exporte le graphique affiché, avec les filtres en cours
+(export via `kaleido` 0.2.1, qui fonctionne aussi dans l'image Docker sans navigateur à installer).
 
 | Équipe | Comparaison |
 |---|---|
@@ -287,3 +292,8 @@ pytest
 - **Pas de match à venir dans les données** : la version téléchargée s'arrête au 17 novembre 2026 et ne contient aucun match sans score ; les exemples de prédiction utilisent donc des matchs réels de la période de test, l'API et le dashboard permettant de prédire n'importe quelle affiche future.
 
 Pistes : modèle de Poisson sur les scores, ajout des cotes ou du classement FIFA, pondération des matchs récents, seuil de décision spécifique pour le nul.
+
+## Auteur
+
+Adnane Edrissi, élève ingénieur en 3e année du cycle d'ingénieur en Informatique et Réseaux, spécialité Intelligence Artificielle
+et Data Science, EMSI Tanger · [github.com/AdnaneEDr](https://github.com/AdnaneEDr)
