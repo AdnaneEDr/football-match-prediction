@@ -2,7 +2,6 @@ import os
 import sys
 from pathlib import Path
 
-import pandas as pd
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -84,6 +83,3 @@ def fmt_float(x, digits=2):
 def fmt_int(n):
     return f"{n:,}".replace(",", " ")
 
-
-def to_period(dates, freq):
-    return pd.to_datetime(dates).dt.to_period(freq).dt.to_timestamp()

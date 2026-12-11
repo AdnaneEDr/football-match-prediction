@@ -7,7 +7,6 @@ ROOT = Path(__file__).resolve().parents[1]
 RAW_DIR = ROOT / "data" / "raw"
 PROCESSED_DIR = ROOT / "data" / "processed"
 
-RESULT_LABELS = ["H", "D", "A"]
 
 
 def load_raw(raw_dir=RAW_DIR):

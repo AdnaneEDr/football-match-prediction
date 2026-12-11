@@ -57,6 +57,7 @@ def plot_confusion(model, X, y, title=None, ax=None, normalize="true"):
     cm = confusion_matrix(y, model.predict(X), labels=LABELS, normalize=normalize)
     disp = ConfusionMatrixDisplay(cm, display_labels=LABELS)
     disp.plot(ax=ax, cmap="Blues", colorbar=False, values_format=".2f" if normalize else "d")
+    disp.ax_.grid(False)
     disp.ax_.set_xlabel("Prédit")
     disp.ax_.set_ylabel("Réel")
     if title:
