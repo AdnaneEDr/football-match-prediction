@@ -16,8 +16,9 @@ def get_engine(url=None):
 
 def write_tables(tables, engine):
     """Write {table_name: DataFrame} to the database, replacing existing tables."""
+    method = "multi" if engine.dialect.name == "postgresql" else None
     for name, df in tables.items():
-        df.to_sql(name, engine, if_exists="replace", index=False, chunksize=5000, method="multi")
+        df.to_sql(name, engine, if_exists="replace", index=False, chunksize=2000, method=method)
 
 
 def has_table(engine, name):
