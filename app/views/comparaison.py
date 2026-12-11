@@ -39,9 +39,11 @@ with left:
 with right:
     gpm = table[["Buts marqués / match", "Buts encaissés / match"]].reset_index(names="équipe")
     gpm = gpm.melt("équipe", var_name="indicateur", value_name="buts par match")
+    gpm["indicateur"] = gpm["indicateur"].map({"Buts marqués / match": "marqués", "Buts encaissés / match": "encaissés"})
     fig = px.bar(gpm, x="indicateur", y="buts par match", color="équipe", barmode="group",
                  color_discrete_map=color_map, title="Buts par match")
-    fig.update_layout(height=380, margin=dict(l=10, r=10, t=50, b=10), xaxis_title=None, legend_title=None)
+    fig.update_layout(height=380, margin=dict(l=10, r=10, t=50, b=10), xaxis_title=None, legend_title=None,
+                      legend=dict(orientation="h", y=-0.15))
     st.plotly_chart(fig, width="stretch")
 
 yearly = (games.assign(année=games["date"].dt.year, win=games["outcome"].eq("V"))
