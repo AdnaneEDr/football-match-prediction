@@ -1,7 +1,7 @@
 import plotly.express as px
 import streamlit as st
 
-from common import fmt_int, load_matches
+from common import fmt_float, fmt_int, load_matches
 
 
 matches = load_matches()
@@ -17,7 +17,7 @@ c1, c2, c3, c4 = st.columns(4)
 c1.metric("Matchs", fmt_int(len(matches)))
 c2.metric("Équipes", fmt_int(len(teams)))
 c3.metric("Compétitions", fmt_int(matches["tournament"].nunique()))
-c4.metric("Buts par match", f"{matches['total_goals'].mean():.2f}")
+c4.metric("Buts par match", fmt_float(matches["total_goals"].mean()))
 
 st.markdown(
     """

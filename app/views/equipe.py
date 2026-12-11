@@ -3,7 +3,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from common import COLORS, OUTCOME_LABELS, filter_long, fmt_int, load_long, period_filters, summary, team_list
+from common import COLORS, OUTCOME_LABELS, filter_long, fmt_float, fmt_int, load_long, period_filters, summary, team_list
 
 st.title("Bilan d'une équipe")
 
@@ -22,10 +22,10 @@ if games.empty:
 s = summary(games)
 row1, row2 = st.columns(3), st.columns(3)
 row1[0].metric("Matchs", fmt_int(s["Matchs"]))
-row1[1].metric("Victoires", fmt_int(s["Victoires"]), f"{s['% victoires']:.1f} % des matchs", delta_color="off", delta_arrow="off")
+row1[1].metric("Victoires", fmt_int(s["Victoires"]), f"{fmt_float(s['% victoires'], 1)} %", delta_color="off", delta_arrow="off")
 row1[2].metric("Nuls / défaites", f"{fmt_int(s['Nuls'])} / {fmt_int(s['Défaites'])}")
-row2[0].metric("Buts marqués", fmt_int(s["Buts marqués"]), f"{s['Buts marqués / match']:.2f} par match", delta_color="off", delta_arrow="off")
-row2[1].metric("Buts encaissés", fmt_int(s["Buts encaissés"]), f"{s['Buts encaissés / match']:.2f} par match", delta_color="off", delta_arrow="off")
+row2[0].metric("Buts marqués", fmt_int(s["Buts marqués"]), f"{fmt_float(s['Buts marqués / match'])} / match", delta_color="off", delta_arrow="off")
+row2[1].metric("Buts encaissés", fmt_int(s["Buts encaissés"]), f"{fmt_float(s['Buts encaissés / match'])} / match", delta_color="off", delta_arrow="off")
 row2[2].metric("Différence de buts", f"{s['Buts marqués'] - s['Buts encaissés']:+d}")
 
 span = years[1] - years[0]
@@ -70,13 +70,15 @@ with left:
                           défaites=("outcome", lambda o: (o == "D").sum()),
                           buts_pour=("goals_for", "sum"),
                           buts_contre=("goals_against", "sum"))
-                     .sort_values("matchs", ascending=False))
+                     .sort_values("matchs", ascending=False)
+                     .rename(columns={"buts_pour": "buts pour", "buts_contre": "buts contre"})
+                     .rename_axis("compétition"))
     by_tournament["% victoires"] = (by_tournament["victoires"] / by_tournament["matchs"] * 100).round(1)
     st.dataframe(by_tournament, width="stretch", height=320)
 with right:
     st.subheader("Domicile, extérieur, neutre")
     by_venue = pd.DataFrame({v: summary(g) for v, g in games.groupby("venue")}).T
-    by_venue = by_venue[["Matchs", "% victoires", "Buts marqués / match", "Buts encaissés / match"]]
+    by_venue = by_venue[["Matchs", "% victoires", "Buts marqués / match", "Buts encaissés / match"]].rename_axis("terrain")
     st.dataframe(by_venue.style.format({"Matchs": "{:.0f}", "% victoires": "{:.1f}",
                                         "Buts marqués / match": "{:.2f}", "Buts encaissés / match": "{:.2f}"}),
                  width="stretch")

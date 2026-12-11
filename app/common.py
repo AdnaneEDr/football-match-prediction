@@ -77,6 +77,10 @@ def period_filters(long, key, default_start=1990):
     return years, tournaments
 
 
+def fmt_float(x, digits=2):
+    return f"{x:.{digits}f}".replace(".", ",")
+
+
 def fmt_int(n):
     return f"{n:,}".replace(",", " ")
 

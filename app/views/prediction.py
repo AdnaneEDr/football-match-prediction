@@ -5,7 +5,7 @@ import plotly.graph_objects as go
 import requests
 import streamlit as st
 
-from common import load_matches, team_list
+from common import fmt_float, load_matches, team_list
 
 st.title("Prédire l'issue d'un match")
 
@@ -40,13 +40,13 @@ c1, c2 = st.columns(2)
 home = c1.selectbox("Équipe à domicile (ou équipe 1)", teams, index=teams.index("Morocco") if "Morocco" in teams else 0)
 away = c2.selectbox("Équipe à l'extérieur (ou équipe 2)", teams, index=teams.index("France") if "France" in teams else 1)
 
-c3, c4, c5 = st.columns([2, 1, 1])
+c3, c4 = st.columns(2)
 tournament = c3.selectbox("Compétition", TOURNAMENTS)
-venue = c4.radio("Terrain", ["Chez l'équipe 1", "Neutre"], horizontal=True)
-date = c5.date_input("Date du match", dt.date.today())
+date = c4.date_input("Date du match", dt.date.today(), format="DD/MM/YYYY")
+venue = st.radio("Terrain", ["Chez l'équipe 1", "Neutre"], horizontal=True)
 neutral = venue == "Neutre"
 
-st.caption(("Prédictions via l'API " + API_URL) if API_URL else "Prédictions avec le modèle sauvegardé dans models/.")
+st.caption("Prédictions renvoyées par l'API FastAPI." if API_URL else "Prédictions calculées avec le modèle sauvegardé dans models/.")
 
 if home == away:
     st.warning("Choisissez deux équipes différentes.")
@@ -63,7 +63,7 @@ labels = {"H": f"Victoire {home}", "D": "Match nul", "A": f"Victoire {away}"}
 colors = {"H": "#2a9d8f", "D": "#8d99ae", "A": "#e76f51"}
 cols = st.columns(3)
 for col, k in zip(cols, ["H", "D", "A"]):
-    col.metric(labels[k], f"{probs[k] * 100:.1f} %")
+    col.metric(labels[k], f"{fmt_float(probs[k] * 100, 1)} %")
 
 fig = go.Figure()
 for k in ["H", "D", "A"]:
@@ -77,7 +77,7 @@ st.caption(f"Modèle : {model_name}. Les variables sont calculées uniquement av
 
 with st.expander("Variables utilisées pour cette prédiction"):
     def fmt_value(value, fmt):
-        return "-" if value is None or value != value else fmt.format(value)
+        return "-" if value is None or value != value else fmt.format(value).replace(".", ",")
 
     def row(label, h, a, fmt="{:.2f}"):
         return {"indicateur": label, home: fmt_value(h, fmt), away: fmt_value(a, fmt)}
