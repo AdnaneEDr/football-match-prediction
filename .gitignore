@@ -1,0 +1,11 @@
+env/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+docs/sujet/
+.env
+mlruns/
+data/*.db
+.streamlit/secrets.toml
+data/processed/features.csv
