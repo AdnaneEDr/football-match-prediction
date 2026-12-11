@@ -3,7 +3,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from common import (COLORS, OUTCOME_LABELS, filter_long, fmt_num, load_long, period_filters, show_chart, styled,
+from common import (COLORS, OUTCOME_LABELS, filter_long, fmt_num, load_long, period_filters, show_chart, slugify, styled,
                     summary, team_list)
 
 st.title("Bilan d'une équipe")
@@ -32,6 +32,7 @@ row2[1].metric("Buts encaissés", fmt_num(s["Buts encaissés"]), fmt_num(s["Buts
 row2[2].metric("Différence de buts", ("+" if s["Buts marqués"] >= s["Buts encaissés"] else "−")
                + fmt_num(abs(s["Buts marqués"] - s["Buts encaissés"])))
 
+scope = (team, f"{years[0]}-{years[1]}", "filtre" if tournaments else "")
 span = years[1] - years[0]
 freq = "Y" if span > 12 else "Q" if span > 3 else "M"
 freq_label = {"Y": "année", "Q": "trimestre", "M": "mois"}[freq]
@@ -48,7 +49,7 @@ with left:
     fig.update_layout(barmode="stack", title=f"Résultats par {freq_label}", height=380,
                       margin=dict(l=10, r=10, t=50, b=10), legend=dict(orientation="h", y=-0.15), yaxis_title="Matchs",
                       xaxis=dict(tickformat=date_fmt))
-    show_chart(fig)
+    show_chart(fig, slugify("bilan", *scope), width=700)
 with right:
     shares = games["outcome"].value_counts().reindex(["V", "N", "D"], fill_value=0)
     fig = px.pie(values=shares.values, names=[OUTCOME_LABELS[k] for k in shares.index], hole=0.55,
@@ -58,7 +59,7 @@ with right:
     fig.update_traces(sort=False, customdata=pct, texttemplate="%{label}<br>%{customdata}",
                       hovertemplate="%{label} : %{value} matchs (%{customdata})<extra></extra>")
     fig.update_layout(height=380, margin=dict(l=10, r=10, t=50, b=10), showlegend=False)
-    show_chart(fig)
+    show_chart(fig, slugify("repartition", *scope), width=500)
 
 goals = games.groupby(period)[["goals_for", "goals_against"]].mean().reset_index(names="période")
 goals = goals.melt("période", var_name="type", value_name="buts par match")
@@ -69,7 +70,7 @@ fig = px.line(goals, x="période", y="buts par match", color="type", markers=Tru
 fig.update_traces(hovertemplate=f"%{{x|{date_fmt}}} : %{{y:.2f}} but(s) par match<extra>%{{fullData.name}}</extra>")
 fig.update_layout(height=360, margin=dict(l=10, r=10, t=50, b=10), legend_title=None, xaxis_title=None,
                   yaxis_title="Buts par match", xaxis=dict(tickformat=date_fmt))
-show_chart(fig)
+show_chart(fig, slugify("buts", *scope))
 
 st.subheader("Par compétition")
 by_tournament = (games.groupby("tournament")

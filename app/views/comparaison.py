@@ -4,7 +4,8 @@ import pandas as pd
 import plotly.express as px
 import streamlit as st
 
-from common import TEAM_PALETTE, filter_long, fmt_num, load_long, period_filters, show_chart, summary, team_list
+from common import (TEAM_PALETTE, filter_long, fmt_num, load_long, period_filters, show_chart, slugify, summary,
+                    team_list)
 
 st.title("Comparer plusieurs équipes")
 
@@ -19,6 +20,7 @@ if len(selected) < 2:
 
 years, tournaments = period_filters(long, "cmp")
 games = filter_long(long[long["team"].isin(selected)], years, tournaments)
+scope = ("_".join(selected), f"{years[0]}-{years[1]}", "filtre" if tournaments else "")
 color_map = {team: TEAM_PALETTE[i % len(TEAM_PALETTE)] for i, team in enumerate(selected)}
 
 table = pd.DataFrame({team: summary(games[games["team"] == team]) for team in selected}).T
@@ -36,7 +38,7 @@ with left:
     fig.update_traces(textposition="outside", cliponaxis=False, hovertemplate="%{x} : %{y:.1f} % de victoires<extra></extra>")
     fig.update_layout(height=380, showlegend=False, margin=dict(l=10, r=10, t=50, b=10), xaxis_title=None,
                       yaxis_range=[0, max(rates["% victoires"].max() * 1.2, 10)])
-    show_chart(fig)
+    show_chart(fig, slugify("victoires", *scope), width=700)
 with right:
     gpm = table[["Buts marqués / match", "Buts encaissés / match"]].reset_index(names="Équipe")
     gpm = gpm.melt("Équipe", var_name="Indicateur", value_name="Buts par match")
@@ -46,7 +48,7 @@ with right:
     fig.update_traces(hovertemplate="%{fullData.name} (buts %{x}) : %{y:.2f} par match<extra></extra>")
     fig.update_layout(height=380, margin=dict(l=10, r=10, t=50, b=10), xaxis_title=None, legend_title=None,
                       legend=dict(orientation="h", y=-0.15))
-    show_chart(fig)
+    show_chart(fig, slugify("buts_par_match", *scope), width=700)
 
 yearly = (games.assign(année=games["date"].dt.year, win=games["outcome"].eq("V"))
           .groupby(["team", "année"])["win"].mean().mul(100).reset_index())
@@ -56,7 +58,7 @@ fig = px.line(yearly, x="année", y="rolling", color="team", color_discrete_map=
 fig.update_traces(hovertemplate="%{fullData.name}, %{x} : %{y:.1f} % de victoires<extra></extra>")
 fig.update_layout(height=380, margin=dict(l=10, r=10, t=50, b=10), legend_title=None,
                   xaxis_title="Année", yaxis_title="% de victoires")
-show_chart(fig)
+show_chart(fig, slugify("evolution_victoires", *scope))
 
 st.subheader("Confrontations directes")
 h2h = games[games["opponent"].isin(selected)]

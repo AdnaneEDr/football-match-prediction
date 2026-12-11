@@ -5,7 +5,7 @@ import plotly.graph_objects as go
 import requests
 import streamlit as st
 
-from common import MODEL_LABELS, fmt_num, load_matches, show_chart, team_list
+from common import MODEL_LABELS, fmt_num, load_matches, show_chart, slugify, team_list
 
 st.title("Prédire l'issue d'un match")
 
@@ -73,7 +73,7 @@ for k in ["H", "D", "A"]:
                 hovertemplate=f"{labels[k]} : %{{x:.1f}} %<extra></extra>")
 fig.update_layout(barmode="stack", height=140, margin=dict(l=10, r=10, t=10, b=10), showlegend=False,
                   xaxis=dict(range=[0, 100], visible=False), yaxis=dict(visible=False))
-show_chart(fig)
+show_chart(fig, slugify("prediction", home, away, date.isoformat()))
 st.caption(f"Modèle : {MODEL_LABELS.get(model_name, model_name)}. Les variables sont calculées uniquement avec les matchs joués avant le {date:%d/%m/%Y}.")
 
 with st.expander("Variables utilisées pour cette prédiction"):
