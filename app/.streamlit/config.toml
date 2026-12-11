@@ -1,0 +1,14 @@
+[theme]
+base = "light"
+primaryColor = "#2a9d8f"
+textColor = "#1f2933"
+font = "sans serif"
+
+[server]
+headless = true
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "viewer"
