@@ -2,6 +2,7 @@
 
 Uses DATABASE_URL (PostgreSQL in docker compose), or data/football.db (SQLite) if unset.
 """
+import argparse
 import sys
 import time
 from pathlib import Path
@@ -13,7 +14,7 @@ from sqlalchemy.exc import OperationalError
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from src.db import get_engine, write_tables  # noqa: E402
+from src.db import get_engine, has_table, write_tables  # noqa: E402
 from src.features import build_features  # noqa: E402
 from src.preprocessing import PROCESSED_DIR, RAW_DIR, harmonize_team_names, load_clean_matches  # noqa: E402
 
@@ -29,9 +30,12 @@ def wait_for(engine, retries=30):
     raise RuntimeError("database not reachable")
 
 
-def main():
+def main(force=False):
     engine = get_engine()
     wait_for(engine)
+    if has_table(engine, "matches") and not force:
+        print("tables déjà présentes, rien à faire (--force pour recharger)")
+        return
 
     matches = load_clean_matches()
     features_path = PROCESSED_DIR / "features.csv"
@@ -59,4 +63,6 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--force", action="store_true", help="recharge les tables même si elles existent")
+    main(parser.parse_args().force)

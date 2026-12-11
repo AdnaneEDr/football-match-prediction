@@ -1,0 +1,10 @@
+env/
+.git/
+docs/
+notebooks/
+reports/
+tests/
+data/football.db
+data/processed/features.csv
+**/__pycache__
+**/.ipynb_checkpoints
