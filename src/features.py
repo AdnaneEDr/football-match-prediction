@@ -37,7 +37,7 @@ CATEGORY_IMPORTANCE = {
 ELO_K = {1: 20, 2: 30, 3: 40, 4: 50, 5: 60}
 
 NUMERIC_FEATURES = [
-    "home_elo", "away_elo", "elo_diff", "elo_expected_home",
+    "home_elo", "away_elo", "elo_diff", "abs_elo_diff", "elo_expected_home",
     "home_form_win_rate", "home_form_draw_rate", "home_form_loss_rate",
     "away_form_win_rate", "away_form_draw_rate", "away_form_loss_rate",
     "home_form_points", "away_form_points", "form_points_diff",
@@ -141,6 +141,7 @@ class TeamHistory:
             "home_elo": home_elo,
             "away_elo": away_elo,
             "elo_diff": home_elo + adv - away_elo,
+            "abs_elo_diff": abs(home_elo + adv - away_elo),
             "elo_expected_home": elo_expected(home_elo + adv, away_elo),
             "home_form_win_rate": hf["win_rate"],
             "home_form_draw_rate": hf["draw_rate"],
