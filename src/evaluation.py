@@ -56,7 +56,7 @@ def plot_confusion(model, X, y, title=None, ax=None, normalize="true"):
     """Confusion matrix with rows normalised by true class (H, D, A order)."""
     cm = confusion_matrix(y, model.predict(X), labels=LABELS, normalize=normalize)
     disp = ConfusionMatrixDisplay(cm, display_labels=LABELS)
-    disp.plot(ax=ax, cmap="Blues", colorbar=False, values_format=".2f")
+    disp.plot(ax=ax, cmap="Blues", colorbar=False, values_format=".2f" if normalize else "d")
     disp.ax_.set_xlabel("Prédit")
     disp.ax_.set_ylabel("Réel")
     if title:
@@ -86,7 +86,7 @@ def plot_importances(importances, top=15, ax=None):
 def prediction_examples(model, X, meta):
     """Predicted probabilities next to the real outcome for a few matches."""
     proba = _proba_hda(model, X)
-    out = meta[["date", "home_team", "away_team", "home_score", "away_score", "result"]].copy()
+    out = meta[["date", "home_team", "away_team", "tournament", "home_score", "away_score", "result"]].copy()
     out["p_H"], out["p_D"], out["p_A"] = proba[:, 0], proba[:, 1], proba[:, 2]
     out["prediction"] = model.predict(X)
     out["correct"] = out["prediction"] == out["result"]
